@@ -20,7 +20,3 @@ def generate_NPV_samples(Lhs_data, sys, sulfuric_acid_dilute, enzyme_stream,
 def load_ann_model(model_path="ann_model.keras"):
     model = load_model(model_path)
     return model
-  
-def load_scaler(scaler_path="NPV_data_scaler.joblib"):
-    
-    return scaler
