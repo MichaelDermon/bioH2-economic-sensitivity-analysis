@@ -188,3 +188,74 @@ class Fermentation_Reactor_CSTR(bst.Unit):
          C_V = 80000 * (V / 100)**0.6 if V>0 else 0
          C_Agitator = 30000 * (V / 100)**0.5 if V>0 else 0
          self.baseline_purchase_costs['Slurry enzymatic hydrolysis reactor'] = C_V + C_Agitator
+
+
+# Neutralization class for HCL/NaOH CSTR
+class Detox_NeutralCSTR_2(bst.Unit):
+     _N_ins=1
+     _N_outs=1
+
+     def __init__(self, ID="", ins=None, outs=(), *, 
+                 tau=2, P=101325):
+         super().__init__(ID, ins, outs)
+         self.tau = tau
+         self.P = P
+         
+     def _run(self):
+         feed_slurry = self.ins[0]
+         effluent = self.outs[0]
+
+         T_fixed = 300.15 # K
+         cp = 4.0e3 # J/kg*K
+         mcp_tot = (feed_slurry.F_mass/3600)*cp
+         Q_sens = (feed_slurry.F_mass/3600)*cp*feed_slurry.T
+         dH = -55.8e3 # J/mol
+         mol_acid = feed_slurry.imol["HCl"]*1000/3600 # mol/s
+         Q_rxn = -dH * mol_acid
+         Q_cooling = max(Q_rxn + Q_sens - ((feed_slurry.F_mass/3600)*cp*T_fixed),0.0)
+
+         # Reactor temp
+         T_out = (Q_sens + Q_rxn)/mcp_tot
+          
+
+
+         effluent.copy_like(feed_slurry)
+         effluent.T = T_out
+         effluent.P = self.P
+
+         X_acid = 0.90
+
+         rxns = bst.Reaction(
+              'HCl + NaOH -> NaCl + Water', 'HCl', X_acid)
+         rxns(effluent)
+         self.design_results["T_out"] = T_out
+         self.design_results["Q_cool_W"] = Q_cooling 
+         self.design_results["X_acid"] = X_acid
+
+     def _design(self):
+         effluent = self.outs[0]
+         Q = effluent.F_vol
+         V_working = Q * self.tau
+         V_actual = V_working/0.8
+         Q_cooling = self.design_results["Q_cool_W"]
+         cp_w = 4180 # J/kg*K
+         dT_cw = 5 # rise of water temp K
+
+
+         cool_water_mass = Q_cooling/(cp_w*(dT_cw)) # kg/s
+         cool_water_mass_daily = cool_water_mass*(3600*24)/1000 # t/day
+
+         self.design_results['Residence time'] = self.tau
+         self.design_results['Working volume'] = V_working
+         self.design_results['Actual volume'] = V_actual
+         self.design_results['Pressure'] = self.P
+         self.design_results['cooling_water (t/d)'] = cool_water_mass_daily
+
+     def _cost(self):
+         V = self.design_results["Actual volume"]
+         C_V = 80000 * (V / 100)**0.6 if V>0 else 0
+         c_w_flow = self.design_results["cooling_water (t/d)"]
+         C_Agitator = 30000 * (V / 100)**0.5 if V>0 else 0
+         self.baseline_purchase_costs['Slurry neutralization reactor'] = C_V + C_Agitator
+         c_w_price = 0.0005*1000 # USD/t
+         self.add_OPEX = {'Cooling_cloak': c_w_flow*c_w_price} # USD/d
