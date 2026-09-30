@@ -1,7 +1,5 @@
 # Latin Hypercube Sampling snippet
 
-
-
 def is_bounds(value):
     """Return True if value is a numeric (min, max) tuple/list."""
     return (
