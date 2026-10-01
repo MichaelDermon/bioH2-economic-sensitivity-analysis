@@ -288,64 +288,63 @@ def compute_enzyme_and_water(
 ################################################# BioHydrogen production system ###############################################
 
 def create_system():
-
-  model_params = {
-    "streams": {
-        "feed_LCB": {
+    model_params = {
+        "streams": {
+            "feed_LCB": {
             "Water": (0.05, 0.20),
             "Cellulose": (0.30, 0.45),
             "Hemicellulose": (0.18, 0.30),
             "Lignin": (0.10, 0.22),
             "Ash": (0.02, 0.10),
             "Extractives": (0.03, 0.12),
+            },
+            "enzyme_stream": {
+                "enzyme_loading_kg_per_kg_biomass": (0.01, 0.05),
+            }
+            #"hydrolysis": {
+            #   "target_enzyme_wtfrac_in_CSTR": (0.002, 0.008)
         },
-        "enzyme_stream": {
-            "enzyme_loading_kg_per_kg_biomass": (0.01, 0.05),
-        }
-        #"hydrolysis": {
-        #   "target_enzyme_wtfrac_in_CSTR": (0.002, 0.008)
-        },
-    
-
-    "units": {
-        "pretreatment": {
-            "temperature_C": (130, 160),
-            "residence_time_min": (30/60, 60/60),
-            "target_H2SO4_wtfrac": (0.01, 0.03),
-            "Cellulose_to_Glucose": (0.01, 0.10),
-            "Hemicellulose_to_Xylose": (0.50, 0.95),
-            "Xylose_to_Furfural": (0.00, 0.20),
-            "Glucose_to_HMF": (0.00, 0.08),
+        
+        
+        "units": {
+            "pretreatment": {
+                "temperature_C": (130, 160),
+                "residence_time_min": (30/60, 60/60),
+                "target_H2SO4_wtfrac": (0.01, 0.03),
+                "Cellulose_to_Glucose": (0.01, 0.10),
+                "Hemicellulose_to_Xylose": (0.50, 0.95),
+                "Xylose_to_Furfural": (0.00, 0.20),
+                "Glucose_to_HMF": (0.00, 0.08),
             },
 
-        "neutralization_Ca(OH)2": {
-            "residence_time_min": (20/60, 100/60),
-            "base_to_acid_ratio": (0.8, 1.5)
+            "neutralization_Ca(OH)2": {
+                "residence_time_min": (20/60, 100/60),
+                "base_to_acid_ratio": (0.8, 1.5)
             },
         
 
-        "fermentation": {
-            "C-N": (60, 90),
-            "inoculum_loading": (0.05, 0.25),  # t bacteria/ t sugars
-            "HRT": (3, 20), # residence time
-            #"split_recycle_fraction": (0.6, 0.9) # recycling split
+            "fermentation": {
+                "C-N": (60, 90),
+                "inoculum_loading": (0.05, 0.25),  # t bacteria/ t sugars
+                "HRT": (3, 20), # residence time
+                #"split_recycle_fraction": (0.6, 0.9) # recycling split
             
             }
         },
 
-    "economics": {  # USD/t
-        "feedstock_price": (30, 90),
-        "electricity_price": (0.05, 0.25),  # USD / kWh
-        "H2SO4_dilute": (110, 200),
-        "enzyme": (3000, 8000),
-        "ca(oh)2": (90, 200),
-        "ammonia": (600, 650),
-        "bacteria": (10, 50),
-        "acid_HCL": (150, 350),
-        "NaOH": (700, 1000)
+        "economics": {  # USD/t
+            "feedstock_price": (30, 90),
+            "electricity_price": (0.05, 0.25),  # USD / kWh
+            "H2SO4_dilute": (110, 200),
+            "enzyme": (3000, 8000),
+            "ca(oh)2": (90, 200),
+            "ammonia": (600, 650),
+            "bacteria": (10, 50),
+            "acid_HCL": (150, 350),
+            "NaOH": (700, 1000)
         },
-  }
-  bst.nbtutorial()
+    }
+    bst.nbtutorial()
 
     base_chems = bst.Chemicals(
       ["Water", "Cellulose", "Hemicellulose", "Lignin", "Ash",
@@ -353,7 +352,7 @@ def create_system():
        "H2SO4", "Furfural", "HMF", "Ammonia", "Ca(OH)2", "CaSO4", "HCl", "NaOH",
        "Ethanol", "NaCl"]
        , db="BioSTEAM"
-  )
+    )
 
     base_chems['Ca(OH)2'].Psat.add_method(lambda T: 0.0)
     base_chems['CaSO4'].Psat.add_method(lambda T: 0.0)
@@ -463,7 +462,7 @@ def create_system():
                                               "Hemicellulose": 0.92,
                                               "Lignin": 0.9
                                               }
-                                              )
+                                    )
     Solid_waste = bst.units.ConveyingBelt("U104", Separator-1)
     sys = bst.System(path=(Magnetic_Sep, Conveying_B, Hammer, Mixer_water, Mixer,
                        Separator, Solid_waste))
@@ -498,7 +497,8 @@ def create_system():
 
     # Store dilute sulfuric acid
     T_H2SO4 = bst.units.StorageTank("T201", ins=sulfuric_acid_dilute, 
-                                    tau=7*24, vessel_material="Carbon steel")
+                                    tau=7*24, vessel_material="Carbon steel"
+                                   )
 
 
     # Mix slurry & H2SO4
@@ -538,7 +538,8 @@ def create_system():
                                                                       "Cellulose": 0.035,
                                                                       "Hemicellulose": 0.02,
                                                                       "Ash": 0.01,
-                                                                      "Extractives": 0.03})
+                                                                      "Extractives": 0.03}
+                                   )
 
     sys = bst.System(path=(T_H2SO4, Mixer_2, P_sol, H_sol, Acid_reactor, Flash1, H_sol1,
                        Valve, Flash2, Separator1))
@@ -549,8 +550,9 @@ def create_system():
             (Separator1-1),
             enzyme_loading=0.02,
             target_enzyme_wtfrac=0.004,
-            enzyme_solution_wtfrac=0.20,
-        )
+            enzyme_solution_wtfrac=0.20
+    )
+        
 
     # Solid stream treatment
     Conveying_B1 = bst.units.ConveyingBelt("C201", ins=Separator1-1)
@@ -610,7 +612,8 @@ def create_system():
                                            "HMF": 0.04,
                                            "Extractives": 0.989,
                                            "Enzyme": 0.995
-                                           })
+                                           }
+                                   )
 
     # Neutralization products separation
     Separator3 = bst.units.Splitter("S302", ins=Neutral_CSTR-0, 
@@ -630,7 +633,8 @@ def create_system():
                                            "Extractives": 0.99,
                                            "Furfural_degraded": 0.03,
                                            "HMF_degraded": 0.06,
-                                           "Sugar_loss_prods": 0.008})
+                                           "Sugar_loss_prods": 0.008}
+                                   )
 
     # Combined liquid streams (neutral_liquid / enzymatic_liquid)
     Mixer_6 = bst.units.Mixer("M303", ins=[Separator2-1, Separator3-1])
@@ -655,7 +659,8 @@ def create_system():
                                            "Furfural": 0.01,
                                            "HMF": 0.05,
                                            "Extractives": 0.97,
-                                           "Enzyme": 0.985})
+                                           "Enzyme": 0.985}
+                                   )
     Mixer_7 = bst.units.Mixer("M304", ins=[Separator4-1, Mixer_6-0])
 
     ## SOLIDS MIXTURE STREAM FROM ALL OPERATIONS BEFORE FERMENTATION
@@ -771,5 +776,9 @@ def create_system():
             )
     sys = bst.System(path=path, recycle=[fermentation_recycle, gas_recycle_abs])
     sys.simulate()
+    
+    return (sys)
+
+
 
 ############################################ Simulation in Biosteam End ####################################################
