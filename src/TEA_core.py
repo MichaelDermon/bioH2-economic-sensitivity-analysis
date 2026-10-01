@@ -90,26 +90,8 @@ class BiohydrogenTEA(bst.TEA):
     def _FOC(self, FCI):
         return (FCI*(self.property_tax + self.property_insurance
                      + self.maintenance + self.administration)
-                + self.labor_cost*(1+self.fringe_benefits+self.supplies))
-
-# TEA parameter settings
-
-tea = BiohydrogenTEA(system=sys,
-                 IRR=0.15,
-                 duration=(2018, 2038),
-                 depreciation='MACRS7',
-                 income_tax=0.21, # Previously 35% in published study
-                 operating_days=330,
-                 lang_factor=3,
-                 construction_schedule=(0.4, 0.6),
-                 WC_over_FCI=0.05,
-                 labor_cost=2.5e6,
-                 fringe_benefits=0.4,
-                 property_tax=0.001,
-                 property_insurance=0.005,
-                 supplies=0.20,
-                 maintenance=0.01,
-                 administration=0.005)
+                + self.labor_cost*(1+self.fringe_benefits+self.supplies)
+               )
 
 
 
@@ -218,6 +200,24 @@ def set_param(row, system, unit1, unit2, unit3,
     system.simulate()
 
     # TEA 
+    # TEA parameter settings
+
+    tea = BiohydrogenTEA(system=sys,
+                     IRR=0.15,
+                     duration=(2018, 2038),
+                     depreciation='MACRS7',
+                     income_tax=0.21, # Previously 35% in published study
+                     operating_days=330,
+                     lang_factor=3,
+                     construction_schedule=(0.4, 0.6),
+                     WC_over_FCI=0.05,
+                     labor_cost=2.5e6,
+                     fringe_benefits=0.4,
+                     property_tax=0.001,
+                     property_insurance=0.005,
+                     supplies=0.20,
+                     maintenance=0.01,
+                     administration=0.005)
     #tea.system = system
     npv_value = tea.NPV
 
