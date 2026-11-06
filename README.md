@@ -8,7 +8,7 @@ This repository contains the full workflow for a techno‑economic analysis (TEA
 
 Latin Hypercube Sampling (LHS) for parameter generation
 
-Artificial Neural Networks (ANNs) for MSP/NPV classification
+Artificial Neural Networks (ANNs) for NPV classification
 
 Optuna for hyperparameter optimization
 
@@ -25,18 +25,18 @@ Several parameters used in the TEA model (stream compositions, reaction conditio
 
 -They are used as‑is, without fitting or regression.
 
--This affects the absolute magnitude of MSP/NPV values — especially MSP, which may appear unrealistically low.
+-This affects the absolute magnitude of NPV values, which may appear unrealistically low.
 
 -This is intentional and documented.
 -The purpose of the ANN is classification, not regression to real‑world economics.
 
  2. Data Generation & Scaling
 
--The TEA input parameters (npv_params, msp_params) and binary outputs (npv_data, msp_data) are generated using Latin Hypercube Sampling (LHS).
+-The TEA input parameters (npv_params) and binary outputs (npv_data) are generated using Latin Hypercube Sampling (LHS).
 
 Important notes:
 
--All ANN models require consistent scaling using the same scaler objects (npv_X_scaler, msp_X_scaler).
+-All ANN models require consistent scaling using the same scaler objects (npv_X_scaler).
 
 -These scalers must be loaded before running SHAP or any inference.
 
