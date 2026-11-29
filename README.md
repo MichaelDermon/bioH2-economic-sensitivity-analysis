@@ -1,8 +1,8 @@
 # BioH2-economic-sensitivity-analysis
-Techno‑Economic Analysis of Biohydrogen Production with ANN‑based NPV Prediction for Sensitivity Analysis
+Techno‑Economic Analysis of Biohydrogen Production with ANN‑based NPV Classification for Sensitivity Analysis
 
 
-README — Technical & Methodological Notes for External Reviewers
+README — Technical & Methodological Notes for any reader:
 
 This repository contains the full workflow for a techno‑economic analysis (TEA) and machine‑learning‑based interpretability pipeline applied to BioH₂ production via dark fermentation. The project integrates:
 
@@ -27,7 +27,7 @@ Several parameters used in the TEA model (stream compositions, reaction conditio
 
 -This affects the absolute magnitude of NPV values, which may appear unrealistically low.
 
--This is intentional and documented.
+-Results indicate relative trends and should not be used for investment decisions.
 -The purpose of the ANN is classification, not regression to real‑world economics.
 
  2. Data Generation & Scaling
@@ -67,7 +67,7 @@ Important care points:
 4. Interpretation of Results
 External reviewers should note:
 
--NPV classification is robust but depends on TEA assumptions.
+-NPV classification is robust, with an accuracy F1 metric calculated at 95%, but depends on TEA assumptions.
 
 -SHAP plots reveal relative feature importance, not absolute economic sensitivity.
 
